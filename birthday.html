@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>生日快乐🎂</title>
+<style>
+  :root{
+    --btn:#ff4d4f;
+    --card-bg:rgba(255,255,255,.85);
+  }
+  html,body{height:100%;margin:0;}
+  body{
+    background: linear-gradient(180deg,#fff5f7,#e6f7ff);
+    overflow:hidden;
+    font-family: "Microsoft YaHei", system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Noto Sans", "PingFang SC", "Hiragino Sans GB", "Source Han Sans SC", sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* 雪花画布铺满 */
+  #snow{position:fixed;inset:0;z-index:0;}
+
+  /* 中心内容卡片 */
+  .wrap{
+    position:relative;
+    z-index:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:100%;
+    text-align:center;
+    padding:24px;
+  }
+  .card{
+    width:min(680px,92vw);
+    background:var(--card-bg);
+    backdrop-filter: blur(6px);
+    border-radius:18px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.12);
+    padding:28px 20px 32px;
+  }
+  h1{margin:0 0 8px;font-size: clamp(28px, 6vw, 40px);}
+  .subtitle{margin:0 0 18px;color:#666;font-size: clamp(14px, 3.8vw, 16px);}
+
+  button{
+    border:0;
+    padding:12px 20px;
+    font-size: clamp(16px, 4.5vw, 18px);
+    border-radius: 999px;
+    background: var(--btn);
+    color:#fff;
+    cursor:pointer;
+    box-shadow: 0 6px 16px rgba(255,77,79,.35);
+  }
+  button:active{transform: scale(.98);}
+
+  /* 中央祝福展示 */
+  #mainMsg{
+    margin:18px auto 0;
+    padding:14px 18px;
+    width: fit-content;
+    max-width: 90%;
+    background: #fff;
+    border-radius: 12px;
+    font-size: clamp(18px, 5vw, 22px);
+    box-shadow: 0 6px 14px rgba(0,0,0,.08);
+    display:none;
+  }
+
+  /* 发散弹出的小气泡 */
+  .bubble{
+    position: fixed;
+    z-index:2;
+    padding:10px 14px;
+    border-radius: 999px;
+    color:#222;
+    font-size: clamp(14px, 3.8vw, 18px);
+    box-shadow: 0 6px 12px rgba(0,0,0,.12);
+    animation: floatUp 1.6s ease-out forwards;
+    pointer-events:none;
+    transform: translate(-50%,-50%);
+    white-space: nowrap;
+  }
+  @keyframes floatUp{
+    0%{opacity:0; transform: translate(-50%,10px) scale(.95);}
+    10%{opacity:1;}
+    80%{opacity:1;}
+    100%{opacity:0; transform: translate(-50%,-80px) scale(1.03);}
+  }
+
+  .tips{margin-top:10px;color:#888;font-size:12px}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+
+<div class="wrap">
+  <div class="card">
+    <h1>生日快乐🎂</h1>
+    <p class="subtitle">愿你被世界温柔以待，所念皆如愿，所行皆坦途。</p>
+    <button id="go">戳我送祝福 🎁</button>
+    <div id="mainMsg"></div>
+    <p class="tips">若背景音乐未自动播放，请先点击一次按钮。</p>
+  </div>
+</div>
+
+<!-- 背景音乐：请将 happy_birthday.mp3 上传到同一目录 -->
+<audio id="bgm" src="happy_birthday.mp3" loop preload="auto"></audio>
+
+<script>
+// ========= 祝福语 =========
+const wishes = [
+  "愿你所想皆所愿，所行皆坦途，所遇皆良人！",
+  "新的一岁，热爱不减，生活明朗，未来可期✨",
+  "愿你被爱包围，被光照耀，万事顺遂，心想事成～",
+  "愿你笑容常在，健康常伴，心中有海，眼里有光。",
+  "愿你所求皆如愿，所盼皆可期，所有美好不期而遇🎈",
+  "愿你事业顺利，学业精进，财运滚滚，快乐加倍！",
+  "愿你勇敢且温柔，幸运与努力都不缺席～",
+  "愿你保持热爱，奔赴山海，平安喜乐，万事胜意🍰",
+  "愿你一切随心，前程似锦，岁岁常欢！",
+  "愿你被世界温柔相待，永远活成自己喜欢的样子。"
+];
+
+const colors = ["#fffbcc","#e6fffb","#ffd6e7","#f0f5ff","#eaffd0","#fff0f6","#d9f7be","#fff1b8"];
+
+// ========= 背景雪花 =========
+const canvas = document.getElementById('snow');
+const ctx = canvas.getContext('2d');
+let W,H,flakes=[];
+
+function resize(){
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize); resize();
+
+function createFlakes(n=120){
+  flakes = Array.from({length:n}, ()=> ({
+    x: Math.random()*W,
+    y: Math.random()*H,
+    r: Math.random()*2 + 1.2,
+    s: Math.random()*0.8 + 0.3,  // 速度
+    w: Math.random()*1.2 - .6    // 风向
+  }));
+}
+createFlakes();
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = "rgba(255,255,255,.9)";
+  flakes.forEach(f=>{
+    ctx.beginPath();
+    ctx.arc(f.x, f.y, f.r, 0, Math.PI*2);
+    ctx.fill();
+    f.y += f.s;
+    f.x += f.w;
+    if(f.y > H+5){ f.y = -5; f.x = Math.random()*W; }
+    if(f.x > W+5){ f.x = -5; } else if(f.x < -5){ f.x = W+5; }
+  });
+  requestAnimationFrame(draw);
+}
+draw();
+
+// ========= 发散弹出逻辑 =========
+function spawnBubble(text){
+  const b = document.createElement('div');
+  b.className = 'bubble';
+  const bg = colors[Math.floor(Math.random()*colors.length)];
+  b.style.background = bg;
+  const x = 12 + Math.random()*76;  // 百分比，避免太靠边
+  const y = 20 + Math.random()*60;
+  b.style.left = x + 'vw';
+  b.style.top  = y + 'vh';
+  b.textContent = text;
+  document.body.appendChild(b);
+  setTimeout(()=> b.remove(), 1600);
+}
+
+// 主按钮
+const btn = document.getElementById('go');
+const mainMsg = document.getElementById('mainMsg');
+const bgm = document.getElementById('bgm');
+let musicTried = false;
+
+btn.addEventListener('click', ()=>{
+  // 音乐：在用户首次交互时尝试播放（iOS/微信限制自动播放）
+  if(!musicTried){
+    musicTried = true;
+    bgm.muted = false;
+    bgm.play().catch(()=>{/* 静默失败，用户可再次点击 */});
+  }
+
+  // 随机一条作为中心祝福
+  const text = wishes[Math.floor(Math.random() * wishes.length)];
+  mainMsg.textContent = text;
+  mainMsg.style.display = 'inline-block';
+
+  // 额外发散弹出几条
+  const n = 5 + Math.floor(Math.random()*3); // 5-7 个
+  for(let i=0;i<n;i++){
+    const t = wishes[Math.floor(Math.random()*wishes.length)];
+    setTimeout(()=> spawnBubble(t), i*120);
+  }
+});
+</script>
+</body>
+</html>
