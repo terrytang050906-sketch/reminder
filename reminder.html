@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>天冷提醒</title>
+<style>
+  body {
+    background: #f0f8ff;
+    text-align: center;
+    font-family: "Microsoft YaHei", sans-serif;
+    padding-top: 100px;
+  }
+  button {
+    font-size: 20px;
+    padding: 12px 24px;
+    border: none;
+    background: #0078d7;
+    color: white;
+    border-radius: 8px;
+  }
+  #msg {
+    margin-top: 30px;
+    font-size: 26px;
+    padding: 20px;
+    border-radius: 10px;
+    display: inline-block;
+  }
+</style>
+</head>
+<body>
+  <h2>🌤️ 天冷提醒</h2>
+  <button onclick="showMsg()">点我获取提醒</button>
+  <div id="msg"></div>
+
+<script>
+const texts = [
+  "记得加衣！",
+  "记得照顾好自己",
+  "天天开心",
+  "好好吃饭",
+  "早点休息",
+  "别感冒"
+];
+const colors = [
+  "pink", "lightskyblue", "lightgreen", "lavender", "lightyellow", "orange"
+];
+function showMsg() {
+  const msg = document.getElementById("msg");
+  const text = texts[Math.floor(Math.random() * texts.length)];
+  const color = colors[Math.floor(Math.random() * colors.length)];
+  msg.innerText = text;
+  msg.style.background = color;
+}
+</script>
+</body>
+</html>
